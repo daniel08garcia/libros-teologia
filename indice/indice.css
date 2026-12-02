@@ -695,6 +695,47 @@ mark {
   color: var(--ink-3);
   font-variant-numeric: lining-nums;
 }
+/* Autor en el desplegable: monograma en un pequeño medallón; lleva a sus obras en el estante */
+.res.au {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.res.au:hover,
+.res.au[aria-selected="true"] {
+  background: var(--paper-3);
+}
+.res.au .num {
+  display: grid;
+  justify-items: end;
+  align-items: center;
+  padding-top: 0;
+}
+.res.au .mono {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--gold) 70%, transparent);
+  background: radial-gradient(
+    circle at 50% 30%,
+    var(--paper),
+    var(--paper-3) 85%
+  );
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.res.au .mono.or {
+  font-style: normal;
+  color: var(--gold);
+}
 .res.par {
   grid-template-columns: 1fr;
   gap: 4px;

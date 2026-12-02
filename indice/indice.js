@@ -461,8 +461,10 @@
   });
   $("#lista-autores").addEventListener("click", (e) => {
     const b = e.target.closest(".autor");
-    if (!b) return;
-    const carpeta = b.dataset.carpeta;
+    if (b) verAutor(b.dataset.carpeta);
+  });
+  // Baja al estante y deja solo las obras del autor (desde la lista de autores o el buscador)
+  function verAutor(carpeta) {
     $("#obras").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
     let hecho = false;
     const aplicar = () => {
@@ -476,7 +478,7 @@
     if ("onscrollend" in window)
       addEventListener("scrollend", aplicar, { once: true });
     setTimeout(aplicar, 900);
-  });
+  }
 
   /* ───────── Ficha de obra ───────── */
   const ficha = $("#ficha");
@@ -590,6 +592,11 @@
       });
     }),
   );
+  const indiceAutores = datos.autores.map((a) => ({
+    a,
+    todo: norm([a.nombre, a.carpeta].join(" ")),
+    nom: norm(a.nombre),
+  }));
   const q = $("#q"),
     res = $("#resultados");
   let sel = -1;
@@ -626,6 +633,16 @@
       it.titulo,
       toks.filter((k) => !VACIAS.has(k)),
     )}</span><span class="m">${esc(meta)}</span></a>`;
+  }
+
+  function itemAutor(a, toks) {
+    const cnt = a.coleccion
+      ? `${plural(a.obras, "volumen", "volúmenes")} · ${a.predicadores} autores`
+      : `${plural(a.textos, "texto", "textos")} · ${plural(a.obras, "obra", "obras")}`;
+    return `<button type="button" class="res au" role="option" data-carpeta="${esc(a.carpeta)}"><span class="num"><span class="mono${a.monograma ? " or" : ""}">${esc(a.monograma || iniciales(a.nombre))}</span></span><span class="t">${resaltar(
+      a.nombre,
+      toks,
+    )}</span><span class="m">siglo ${a.siglo.toLowerCase()} · ${esc(a.vida)} · ${cnt}</span></button>`;
   }
 
   /* Texto completo con Pagefind (pagefind/, lo genera crearBusqueda.js).
@@ -694,7 +711,21 @@
       hallados.push([s, it]);
     }
     hallados.sort((a, b) => b[0] - a[0]);
+    const autores = indiceAutores
+      .filter((x) => toks.every((k) => x.todo.includes(k)))
+      .sort(
+        (x, y) =>
+          toks.some((k) => y.nom.startsWith(k)) -
+          toks.some((k) => x.nom.startsWith(k)),
+      );
     let h = "";
+    if (autores.length)
+      h +=
+        `<div class="sec">autores<span>${autores.length}</span></div>` +
+        autores
+          .slice(0, 3)
+          .map((x) => itemAutor(x.a, toks))
+          .join("");
     if (hallados.length)
       h +=
         `<div class="sec">títulos<span>${hallados.length}</span></div>` +
@@ -752,6 +783,13 @@
     } else q.removeAttribute("aria-activedescendant");
   }
   res.addEventListener("click", (e) => {
+    const au = e.target.closest(".au");
+    if (au) {
+      cerrarResultados();
+      q.blur();
+      verAutor(au.dataset.carpeta);
+      return;
+    }
     const b = e.target.closest(".ver-todos");
     if (b) abrirBusqueda(q.value.trim(), b.dataset.modo);
   });
