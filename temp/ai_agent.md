@@ -450,6 +450,85 @@ Lecciones del vol. 3:
 - **Si el sentido del inglés parece absurdo, mira la imagen** (`ocr-perkins-v3/paginas/pNNNN.png`; la página sale de `grep` en `ocr-perkins-v3/texto/`). «wee must have the company … of obstinate sinners» era «must **hate**» en el impreso: el OCR confundió t/v. Se corrigió en el `.txt` del OCR, el original, el fragmento y la traducción.
 - **Con 20 agentes a la vez, el volumen entero tomó unas 185 tandas de traducción y 111 de revisión.** Los revisores corrigieron 164 cosas en 1110 fragmentos. La mayoría fueron «profession» → «profesión de fe», «actually», «pretend», «apprehension» → «percepción», frases añadidas a las citas y omisiones.
 
+### 4.5. Obras completas en muchos volúmenes (Owen)
+
+**Ejemplo: _The Works of John Owen_** (ed. Russell, Londres, 1826; 21 volúmenes transcritos con `ocr.py`). Se tradujo entre el 2 y el 4 de diciembre de 2026: 5368 fragmentos en inglés y 48 en latín, que dieron 799 HTML en 102 carpetas de `siglo/XVII/John Owen/`. Va **una carpeta por obra**, con la fecha de su primera edición. La *Vida* de Orme va en `Vida De John Owen` y el sermón fúnebre de Clarkson es un HTML suelto en la carpeta del autor. Hay dos obras latinas (*Pro Sacris Scripturis*, vol. 4, y las *Orationes*, vol. 21), traducidas con instrucciones propias. *Pneumatologia* y *The Death of Death* tenían PDF sueltos, pero no se usaron porque esas obras ya están en la edición Russell.
+
+Herramientas, todas en `temp/trabajo/`. A diferencia de Brooks y Perkins, son **un solo juego para todos los volúmenes**; lo que cambia en cada volumen va en archivos de datos:
+
+- `owen-preparar.py <N>` lee `owenN-plan.py`, que tiene:
+  - `ORIG` y `SALIDA` (`temp/trabajo/owen-v<N>`).
+  - `OBRAS`: tuplas `(línea inicial, línea final, carpeta, fecha)`. Con carpeta `""`, la pieza va a la carpeta del autor.
+  - Opcionales: `REEMPLAZAR`, `QUITAR`, `BORRAR_TITULO`, `PREFACIO`, `JUNTAR`, `SEPARAR`, `CORTES_TEXTO` e `ID_INICIAL`. `ID_INICIAL` sirve cuando una obra sigue en el volumen siguiente; por ejemplo, `{"Discurso Sobre El Espíritu Santo": 25}`.
+
+  Las piezas de menos de 2500 caracteres que no son capítulos se juntan con la anterior. Las de más de 85.000 se parten en trozos de unos 65.000.
+- `owen-portadas.py` + `owenN-portadas.py` (datos) y `owen-titulos.py` dejan cada título de la edición Russell en un solo `## `. El OCR los había partido en varias líneas `## ` («## DIVINE NATURE / ## AND / ## PERSONALITY…»). Se corren antes de escribir el plan.
+- `owen-llamadas.py` renumera las llamadas con letras o símbolos (`[a]`, `[*]`, `[†]`) a números.
+- `owen-manifiesto.py <N>` se corre después de `dividir … --multiple`. Luego viene `owen-v<N>/titulos.js`, uno por volumen, que pone `titulo`, `titulo_original` y `archivo` a cada pieza y comprueba que la lista tenga tantas entradas como el manifiesto.
+- `owen-siguiente.js <N> <lotes> [--revisar]` reparte lotes de 6 fragmentos para traducir y de 10 para revisar. **Llámalo una sola vez** y guarda su salida (`> owen-v<N>/lotes.txt`), porque cada llamada marca como lanzados los lotes que entrega.
+- Instrucciones de los agentes: `owen-traductor.md` y `owen-revisor.md`; para el latín, `owen-traductor-latin.md` y `owen-revisor-latin.md`.
+- Limpieza después de traducir:
+  - `owen-notas-latin.js <fragmentos>` devuelve al latín las notas latinas que el traductor pasó al español. No se usa en las obras latinas.
+  - `owen-senor.js <fragmentos>` cambia «Mr. X» por «el señor X».
+  - Un `sed` cambia «Hech.» por «Hch.» y pone espacio en «»,X».
+- Antes de `aplicar`:
+  - `perkins-v3/comprobar-correcciones.js`: se copia a la carpeta del volumen.
+  - `cripplegate-filtrar-citas.js`.
+  - `owen-v15/ver.js "clave:índice:palabra"`: muestra, desde `fragmentos/`, el párrafo español de una corrección junto al inglés.
+- Después de `aplicar`:
+  - `owen-v18/vosscan.js` busca «vosotros» fuera de las citas.
+  - `owen-ustedes.md` es para un agente Haiku que pasa «vosotros» a «ustedes».
+  - `owen-tablas.js` reordena las tablas a dos columnas de *A Display of Arminianism* (vol. 5) y se corre después de `unir`.
+  - `perkins2-notas.js temp/trabajo/owen-v<N>` se corre después de `unir`, en todos los volúmenes.
+
+Flujo de cada volumen:
+
+1. Corrige el `.txt`: los `[ilegible]` (mira la página en `ocr-owen-vN/paginas/`), las etiquetas `</content>` y los capítulos repetidos.
+2. Escribe `owenN-plan.py`, corre `preparar`, `dividir`, `manifiesto` y `titulos.js`.
+3. Traduce: hasta 20 agentes Haiku.
+4. Limpieza y `revisar`, hasta 0 errores estructurales.
+5. Revisión: hasta 20 agentes Haiku.
+6. `comprobar` y el filtro de citas. Revisa a mano las correcciones dudosas con `ver.js` y ajústalas.
+7. `aplicar`, `vosscan` y la búsqueda de formas de «tú».
+8. `unir` y `perkins2-notas`. Comprueba el balance de «» por archivo y por párrafo.
+9. `html`, `validar` en cada carpeta, el índice y `crearVectores.js`.
+
+Anota en `owen-v<N>/refs-dudosas.txt` las erratas del impreso que se dejaron y las correcciones que se rechazaron.
+
+Lecciones:
+
+- **Títulos cortos y partes.** En los tratados con libros y capítulos, el `titulo` es corto: «Libro I, Capítulo I (Parte 1)». `sermones.js` corta los nombres a 70 caracteres, y con títulos largos la Parte 1 y la Parte 2 chocaban. La descripción del capítulo va como `## ` en el texto. En las obras de una sola pieza el título es «Tratado» o «Carta».
+- **No uses `PREFACIO` con prefacios largos:** a todas sus partes les da id 0, y `html` falla con «id repetido» (vols. 6 y 20). Dales ids seguidos en el manifiesto, o no los marques como prefacio. Si los HTML ya existen, usa `html --sobrescribir`.
+- **La portada de la obra siguiente** puede quedar dentro de la pieza anterior, antes de su bloque de notas (vols. 5 y 7). Busca en el original el título de la obra siguiente antes de preparar y quítalo con `REEMPLAZAR`.
+- **Nunca vuelvas a correr `unir` después de `perkins2-notas`:** deshace las notas movidas. Si tienes que corregir algo, corrígelo en `sermones/sNN.es.txt`.
+- **Notas que el OCR confundió:**
+  - Si un párrafo empieza con su llamada («[25]X»), `perkins2-notas` lo toma por una nota: pasa la llamada después de la primera palabra.
+  - Una línea del texto al pie de página puede salir como nota: devuélvela al texto.
+  - Una nota partida en dos: únela.
+  - Una nota sin llamada: pon la llamada donde corresponda.
+
+  Revisa todo esto después de `perkins2-notas` y vuelve a correrlo.
+- **Tratamiento:**
+  - Owen hablando a sus lectores u oyentes: «ustedes». El «vosotros» queda solo en las citas de la RV1960 y en las palabras de Dios o de los apóstoles. En los vols. 4 y 5 se pasó por error todo a «vosotros» y hubo que deshacerlo.
+  - En las obras de controversia, los traductores tuteaban al adversario o usaban «vosotros» con los romanistas: va «usted» para un adversario y «ustedes» para un grupo. Las cartas a una persona van en «usted» de principio a fin. `owen-traductor.md` ya lo prohíbe; aun así, pasa `vosscan` y busca las formas de «tú» (`tienes|eres|sabes|tu|tus…`). Los falsos positivos son las citas, el latín y «Su Majestad».
+- **Falsos cognados más corregidos:**
+  - «pretend» → alegar, afirmar, fingir. «Pretendido» en el sentido de supuesto sí sirve.
+  - «profession» → «profesión de fe».
+  - «apprehension» → idea o percepción.
+  - «conviction» (de pecado) → «convencimiento».
+  - «gracious» → «de gracia» o «lleno de gracia», no «benigno» ni «misericordioso».
+  - «improve» → aprovechar.
+  - «degeneracy» → degeneración.
+- **Correcciones de los revisores que hubo que rechazar o rehacer:**
+  - Inversiones del sentido, sobre todo con dobles negaciones: «No … but that» significa todos. Coteja con el inglés **toda corrección que toque una negación**.
+  - Citas cambiadas a la KJV donde la traducción ya seguía la RV1960 (Sant. iii. 2, 1 Cor. iii. 18; Hab. i. 13 «muy limpio… para ver el mal»).
+  - Dos correcciones encadenadas sobre la misma frase: únelas en una.
+  - Reemplazos que quedaban en mal español («así también no permitirán»).
+- **Erratas del impreso:** las referencias con números erróneos se conservan, y se avisa al revisor en el prompt para que no las corrija. Los errores claros del OCR sí se corrigen: «Sal. I. 18» es Sal. l. 18; «Isa. i. 10» puede ser Isa. l. 10.
+- **Los traductores** a veces intercambian dos `.es.txt` (vol. 14; `revisar` lo marca por numeración y longitud), numeran párrafos que no tienen número, completan versículos de memoria o cambian nombres para ajustarlos a la RV (serafines/querubines). Todo eso se deshace.
+- **Obras latinas:** los revisores Haiku «corregían» negaciones correctas del tipo `nisi…atque`. Comprueba el latín antes de aplicar.
+- **Ritmo:** un volumen de unos 250 fragmentos lleva 43 a 48 lotes de traducción y 26 a 29 de revisión. Los revisores proponen entre 60 y 155 correcciones por volumen; entre 2 y 10 se rechazan o se reescriben.
+
 ---
 
 ## 5. Prompt del agente traductor
