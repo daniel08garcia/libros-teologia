@@ -10,7 +10,8 @@ Comandos:
   capa <trabajo> <pagina>                      Último recurso: escribe la capa OCR como transcripción (queda marcada).
   limpiar <trabajo>                            Quita las cursivas en markdown (*texto*) y pasa las llamadas ¹ ² a [n].
   cortes <trabajo> [--alto 0.13] [--todos]     Cortes entre páginas dudosos ([[sigue]] contra la puntuación),
-                                               con un recorte del inicio de cada página en cortes/.
+                                               con un recorte del inicio de cada página en cortes/ y la
+                                               sangría del primer renglón medida en la capa del PDF.
   unir <trabajo> <salida.txt> [--paginas R]    Junta las páginas en un solo .txt (notas renumeradas).
 
 R es una lista de páginas del PDF contadas desde 1: "13-547" o "13-80,82-547".
@@ -49,6 +50,52 @@ def en_capa(frase, pc):
     pares = set(zip(w, w[1:]))
     capa = set(zip(pc, pc[1:]))
     return bool(pares) and len(pares & capa) >= 0.5 * len(pares)
+
+
+def sin_duplicado(capa):
+    """Algunas capas OCR (Sibbes, Internet Archive) traen el texto de la página dos veces seguidas.
+    La segunda copia parte los renglones de otra manera, así que se compara por palabras: si 8 palabras
+    seguidas del comienzo (saltando el encabezado) reaparecen pasado un tercio, se corta ahí."""
+    m = list(re.finditer(r"\S+", capa))
+    w = [x.group() for x in m]
+    if len(w) < 120:
+        return capa
+    s = 6
+    muestra = w[s:s + 8]
+    for i in range(len(w) // 3, len(w) - 8):
+        if w[i:i + 8] == muestra:
+            k = 0  # alarga hacia atrás lo que coincide (el comienzo de la segunda copia)
+            while k < s and w[i - 1 - k] == w[s - 1 - k]:
+                k += 1
+            return _si_es_copia(capa, m[i - k].start())
+    # la segunda copia puede tener otros errores de OCR: basta un renglón largo del comienzo que se repita
+    # idéntico pasado un tercio; se corta a la misma distancia (en caracteres) antes de él
+    lineas = capa.splitlines(True)
+    inicios, pos = [], 0
+    for l in lineas:
+        inicios.append(pos)
+        pos += len(l)
+    for a in range(min(20, len(lineas))):
+        la = lineas[a].strip()
+        if len(la.split()) < 4:
+            continue
+        for b in range(len(lineas) // 3, len(lineas)):
+            if lineas[b].strip() == la:
+                corte = max(inicios[b] - inicios[a], len(capa) // 3)
+                return _si_es_copia(capa, capa.rfind("\n", 0, corte) + 1 or corte)
+    # último intento: partir por la mitad (en un salto de línea) y comparar las letras de las dos mitades
+    medio = capa.rfind("\n", 0, len(capa) // 2) + 1
+    return _si_es_copia(capa, medio) if medio > 0 else capa
+
+
+def _si_es_copia(capa, corte):
+    """Corta en `corte` solo si lo que sigue es de verdad otra copia de lo anterior (largo y letras parecidos)."""
+    a, b = capa[:corte], capa[corte:]
+    if not (0.6 <= len(b) / max(len(a), 1) <= 1.6):
+        return capa
+    return a if letras_en_comun(b, a) >= 0.6 else capa
+
+
 # títulos: "## " = <h2> (obra, capítulo, división principal), "### " = <h3> (subdivisión)
 RE_TITULO = re.compile(r"^(##|###) +(.*)$")
 # fin de párrafo: punto, signo, comillas o paréntesis de cierre (las llamadas [n] se quitan antes)
@@ -210,7 +257,7 @@ def cmd_preparar(args):
         z = alto / p.rect.height
         pix = p.get_pixmap(matrix=fitz.Matrix(z, z), colorspace=fitz.csGRAY)
         pix.save(img)
-        escribir(capa, p.get_text())
+        escribir(capa, sin_duplicado(p.get_text()))
         nuevas += 1
     lotes = []
     for i in range(0, len(paginas), lote):
@@ -335,7 +382,7 @@ def revisar_pagina(trabajo, n):
     if not os.path.exists(pt) or not leer(pt).strip():
         return ["falta la transcripción"], []
     texto = leer(pt)
-    capa = leer(ruta(trabajo, "capa", n, ".txt")) if os.path.exists(ruta(trabajo, "capa", n, ".txt")) else ""
+    capa = sin_duplicado(leer(ruta(trabajo, "capa", n, ".txt"))) if os.path.exists(ruta(trabajo, "capa", n, ".txt")) else ""
     pc = palabras(capa)
 
     if MARCA_CAPA in texto:
@@ -601,6 +648,39 @@ def cortes_dudosos(trabajo, paginas, todos=False):
     return dudosos
 
 
+RE_CABECERA = re.compile(r"CHAP|COMMENTA|^[0-9ivxlc]+ [^a-z]+$|^[^a-z]+ [0-9ivxlc]+\W?$")
+
+
+def sangria(doc, n, inicio):
+    """Sangría del primer renglón del cuerpo de la página n, medida en la capa del PDF: diferencia (en puntos)
+    entre su x y el margen izquierdo de los demás renglones. None si no se puede medir con seguridad
+    (pocos renglones, o el primer renglón de la capa no coincide con el comienzo de la transcripción)."""
+    lineas = []
+    for b in doc[n - 1].get_text("dict")["blocks"]:
+        for l in b.get("lines", []):
+            s = "".join(x["text"] for x in l["spans"]).strip()
+            if s:
+                lineas.append((l["bbox"][1], l["bbox"][0], s))
+    lineas.sort()
+    grupos = []  # la capa parte un renglón en varios trozos: se juntan por altura y se ordenan por x
+    for y, x, s in lineas:
+        if grupos and abs(grupos[-1][0][0] - y) < 6:
+            grupos[-1].append((y, x, s))
+        else:
+            grupos.append([(y, x, s)])
+    renglones = [(g[0][0], min(x for _, x, _ in g), " ".join(s for _, _, s in sorted(g, key=lambda t: t[1])))
+                 for g in grupos]
+    cuerpo = [r for r in renglones if len(r[2]) > 25 and not RE_CABECERA.search(r[2].strip())]
+    if len(cuerpo) < 4:
+        return None
+    izquierdos = sorted(r[1] for r in cuerpo)[:max(3, len(cuerpo) // 2)]
+    margen = izquierdos[len(izquierdos) // 2]
+    clave = re.sub(r"[^a-z]", "", inicio.replace(MARCA_SIGUE, "").lower())[:6]
+    if not clave or clave not in re.sub(r"[^a-z]", "", cuerpo[0][2].lower()):
+        return None
+    return cuerpo[0][1] - margen
+
+
 def cmd_cortes(args):
     """Lista los cortes dudosos y recorta el inicio de cada página (cortes/pNNNN.png) para mirar la sangría."""
     alto_recorte = float(opcion(args, "--alto", "0.13"))
@@ -624,6 +704,7 @@ def cmd_cortes(args):
     if dudosos and fitz is None:
         salir("falta PyMuPDF para hacer los recortes")
     os.makedirs(os.path.join(trabajo, "cortes"), exist_ok=True)
+    pdf = fitz.open(m["pdf"]) if dudosos and os.path.exists(m.get("pdf", "")) else None
     for n, tipo, fin, inicio in dudosos:
         img = ruta(trabajo, "paginas", n, ".png")
         rec = ruta(trabajo, "cortes", n, ".png")
@@ -631,7 +712,11 @@ def cmd_cortes(args):
             src = fitz.open(img)
             r = src[0].rect
             src[0].get_pixmap(clip=fitz.Rect(0, 0, r.width, r.height * alto_recorte)).save(rec)
-        print("página %d: %s\n  …%s ‖ %s\n  recorte: %s" % (n, tipo, fin.replace("\n", " "), inicio.replace("\n", " "), rec))
+        dx = sangria(pdf, n, inicio) if pdf else None
+        medida = "sin medir" if dx is None else "%+.0f pt, %s" % (
+            dx, "párrafo nuevo" if dx > 5 else "continúa" if dx < 3 else "dudosa")
+        print("página %d: %s\n  …%s ‖ %s\n  sangría en la capa: %s\n  recorte: %s" % (
+            n, tipo, fin.replace("\n", " "), inicio.replace("\n", " "), medida, rec))
     # láminas de hasta 8 recortes con su número de página, para revisarlos de un vistazo
     for f in os.listdir(os.path.join(trabajo, "cortes")):
         if f.startswith("lamina_"):
@@ -657,6 +742,8 @@ def cmd_cortes(args):
         print("lámina: " + l)
     print("Cortes dudosos: %d (sin contar %d ya revisados). En cada recorte mira si el primer renglón tiene sangría:" % (len(dudosos), len(revisados)))
     print("  con sangría = párrafo nuevo (sin [[sigue]]); pegado al margen = continúa (con [[sigue]]).")
+    print("  La sangría medida en la capa (+8 a +13 pt = párrafo nuevo; -2 a +2 = continúa) suele bastar;")
+    print("  mira el recorte cuando diga «sin medir» o «dudosa».")
     print("  Corrige las marcas que estén mal y registra las correctas con --ok <páginas>.")
 
 

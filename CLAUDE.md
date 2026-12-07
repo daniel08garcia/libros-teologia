@@ -19,7 +19,7 @@ Cuando el usuario pida transcribir (u "OCR") un PDF, sigue la guía `temp/ocr_ag
 
 ## Traducir un libro o sermón
 
-Sigue la guía `temp/ai_agent.md`: flujo completo, parámetros, prompts de los agentes y glosario de falsos cognados. La sección 4.1 cubre los libros de varios autores y usa *Puritan Sermons: The Morning Exercises at Cripplegate* como ejemplo. Sus instrucciones de agentes (`temp/trabajo/cripplegate-traductor.md` y `cripplegate-revisor.md`) sirven de modelo para obras nuevas.
+Sigue la guía `temp/ai_agent.md`: flujo completo, parámetros, prompts de los agentes y glosario de falsos cognados. La sección 4.1 cubre los libros de varios autores y usa *Puritan Sermons: The Morning Exercises at Cripplegate* como ejemplo. Sus instrucciones de agentes (`temp/trabajo/cripplegate-traductor.md` y `cripplegate-revisor.md`) sirven de modelo para obras nuevas. La sección 4.5 cubre las obras completas en muchos volúmenes, con *The Works of John Owen* como ejemplo: un solo juego de scripts `owen-*` en `temp/trabajo/` y un `owenN-plan.py` por volumen.
 
 - Usa agentes Haiku para traducir y revisar (el usuario lo prefiere por costo) y lanza como máximo 20 a la vez.
 - Antes de `aplicar`, filtra las correcciones de citas bíblicas hechas de memoria (`temp/trabajo/cripplegate-filtrar-citas.js`).

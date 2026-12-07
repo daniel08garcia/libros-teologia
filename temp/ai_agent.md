@@ -529,6 +529,29 @@ Lecciones:
 - **Obras latinas:** los revisores Haiku «corregían» negaciones correctas del tipo `nisi…atque`. Comprueba el latín antes de aplicar.
 - **Ritmo:** un volumen de unos 250 fragmentos lleva 43 a 48 lotes de traducción y 26 a 29 de revisión. Los revisores proponen entre 60 y 155 correcciones por volumen; entre 2 y 10 se rechazan o se reescriben.
 
+### 4.6. Obras completas con notas de editor por letras (Sibbes)
+
+**Ejemplo: _The Complete Works of Richard Sibbes_** (ed. Grosart, Edimburgo, 1862–64; 7 volúmenes transcritos con `ocr.py`). Su traducción empezó el 5 de diciembre de 2026. Sigue el modelo de Owen (sección 4.5): un solo juego de scripts `sibbes-*` en `temp/trabajo/` y un `sibbesN-plan.py` por volumen. Va una carpeta por obra en `siglo/XVII/Richard Sibbes/`, con la fecha de su primera edición. Las notas propias de Grosart (dedicatoria, *Preface*, apéndice de la memoria, *Prefatory Note* del vol. 7) no se publican. La memoria de Grosart va en `Vida De Richard Sibbes`.
+
+Herramientas:
+
+- `sibbes-preparar.py <N>`: es `owen-preparar.py` con un paso más. Convierte las **NOTES de Grosart por letras** en notas al pie numeradas. Al final de cada obra hay un bloque «### NOTES.» con entradas «(a) P. 53.—texto», y en el cuerpo hay llamadas «(a)». Cada llamada del tramo anterior al bloque pasa a `[K]`, y la nota se pone como `[K] texto`. `perkins2-notas.js` la lleva después junto a su párrafo.
+- `sibbes-manifiesto.py <N>`, `sibbes-vN/titulos.js` y `sibbes-siguiente.js <N> <lotes> [--revisar]` funcionan como los de Owen.
+- `sibbes-traductor.md` y `sibbes-revisor.md`.
+
+Lecciones de la preparación:
+
+- **Lee los AVISO de `preparar` antes de dividir** y corrígelos en el plan con `REEMPLAZAR`:
+  - «nota (x) sin llamada»: falta la llamada. El OCR no la copió, o el impreso la puso con otra letra. Busca en el cuerpo la frase que cita la nota (la nota empieza con ella) y pon «(x)» detrás.
+  - «llamada (x) repetida»: casi siempre es una letra mal impresa. Compara la página de la nota («P. 218») con la frase y cambia la letra. Si son varias llamadas para la misma nota, deja solo una.
+  - El OCR pierde letras dobles («(aa)» → «(w)», «(uu)» → «(nn)») y pone mal el punto («(a.)», «(xx.)»).
+- **Bloque sin encabezado:** si el OCR no copió «### NOTES.», las llamadas de esa obra se quedan con las notas de la obra siguiente, y las propias se pierden (vol. 6, *The Fruitful Labour*). Agrega el encabezado con `REEMPLAZAR` sobre la línea en blanco anterior a «(a) P. …».
+- **«### NOTE.» en singular** abre la nota bibliográfica al principio de cada obra. Cuando aparece al final con una sola entrada («Page 362, line 3d from top, …» o «(a) P. …»), es un bloque NOTES de una nota, y `preparar` ya lo trata así.
+- **Portadas mal colocadas:** la NOTE y la dedicatoria de una obra pueden quedar al final de la anterior (vol. 2, *The Spouse*). Busca el título de cada obra y corrige los rangos de `OBRAS`.
+- **`JUNTAR` para portadas cortas:** si el título y la NOTE ocupan poco y el sermón I tiene su propio «## », la portada queda como pieza de 1k. Junta el primer sermón con ella.
+- **`PREFACIO`** solo para un bloque NOTE + dedicatoria + al lector, y nunca en una obra que se parte en partes.
+- Una llamada puede quedar en un título `## ` que `saltar_parrafos` oculta (vol. 1, Visitación). Pásala a la línea de abajo y su nota detrás.
+
 ---
 
 ## 5. Prompt del agente traductor
