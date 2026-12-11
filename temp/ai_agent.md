@@ -552,6 +552,41 @@ Lecciones de la preparación:
 - **`PREFACIO`** solo para un bloque NOTE + dedicatoria + al lector, y nunca en una obra que se parte en partes.
 - Una llamada puede quedar en un título `## ` que `saltar_parrafos` oculta (vol. 1, Visitación). Pásala a la línea de abajo y su nota detrás.
 
+### 4.7. Un libro en latín (Voetius)
+
+**Ejemplo: _Selectarum Disputationum Theologicarum Pars Prima_** de Gisbertus Voetius (Utrecht, 1648; escaneo de Google Books transcrito con `ocr.py`). Se tradujo el 9 de diciembre de 2026: 61 piezas y 739 fragmentos. Va en `siglo/XVII/Gisbertus Voetius/Disputaciones Teológicas Selectas/`, con 8 carpetas por tema. La dedicatoria, el prefacio y los *Paralipomena* van en `Prefacio Y Apéndices`. Las disputaciones de más de 15 000 palabras se parten en dos («(Parte 1)», «(Parte 2)»).
+
+Herramientas (en `temp/trabajo/`):
+
+- `voetius-preparar.py`: genera `original-marcado.txt` y `plan.json`. Las disputaciones tienen párrafos de 2 000 a 8 000 palabras, así que parte los párrafos largos en trozos, cortando en los números de tesis o en las frases.
+- `voetius-manifiesto.py`: pone carpeta, título y archivo de cada pieza.
+- `voetius-siguiente.js <lotes> [--revisar]`: reparte lotes de 6 fragmentos para traducir o de 10 para revisar.
+- `voetius-traductor.md` y `voetius-revisor.md`: el traductor lee el latín directamente. El tratamiento va en «tú» para el lector, en «usted» para un adversario y en «ustedes» para un grupo. El «vosotros» queda solo en las citas de la RV1960.
+- `voetius-juntar.py [--aplicar]`: se corre **después de `unir` y antes de `html`**. Vuelve a juntar en `sermones/sNN.es.txt` los párrafos que `preparar` partió de forma artificial. Para saber qué cortes son artificiales, compara cada párrafo latino con los del `.txt` original. En este libro hizo 267 uniones.
+- `voetius/comprobar-correcciones.js` (copia del de Perkins) y `voetius/arreglar-parrafos.py`: el segundo corrige el número de párrafo de una corrección cuyo «buscar» está en otro párrafo (hubo 8).
+
+Lecciones:
+
+- **Comprueba el largo de la traducción**, porque Haiku puede truncar un párrafo o juntar dos. Compara, para los párrafos de más de 300 caracteres, el largo del español con el del latín. Revisa los que quedan por debajo de 0,7 o por encima de 1,8. Así aparecieron 3 fragmentos incompletos: se apartó el `.es.txt` como `.es-mal.txt` y se volvió a traducir.
+- **Páginas duplicadas en el escaneo:** un revisor encontró 13 párrafos repetidos. Antes de dividir, busca párrafos casi iguales en el original. Si aparecen después, une el `.txt` otra vez sin esas páginas y corrige a mano los fragmentos afectados (`.en` y `.es`).
+- **`revisar` da falsos positivos en latín:** «secciones», porque no reconoce el «§.» con punto; «numeracion», en los párrafos que empiezan a mitad de frase después de un corte artificial; y algún «sin_traducir». Solo los errores de «parrafos» son reales.
+- **Los revisores encuentran errores de verdad:** negaciones invertidas o perdidas, sujeto y objeto cambiados, omisiones, gerundivos traducidos como pasado. Pero también se equivocan. Antes de aplicar, compara con el latín cada corrección que agregue o quite una negación y cada cambio de cita. Aquí se quitaron o rehicieron 12:
+  - «Euxinâ dulciores» es un ablativo de comparación, no un genitivo.
+  - «lib. 80 quæst.» es la obra de Agustín *De diversis quaestionibus 83*.
+  - «quo me contemnas» (Agustín) significa «para que me desprecies».
+  - «quin etiam» y «si non» tienen sentido de «sin que», «por no decir».
+- **La ſ larga del OCR** cambia palabras sin que se note: «deferenda» era «deſerenda» y «lanæ» era «ſanæ». Si una palabra latina no encaja, prueba a leer s en lugar de f o de l.
+- **Nombres de respondientes y de autores:** cada traductor los dejó a su manera (Juan o Johannes, Rubio o Ruvio, Menasé o Menasés). Después de `unir`, unifícalos en las líneas «Respondiente:» y en todo el libro.
+
+**Pars Secunda** (Utrecht, 1655; escaneo de la BSB, `bsb11244682.pdf`), traducida el 10 de diciembre de 2026: 83 piezas, 793 fragmentos y 83 HTML en las mismas carpetas temáticas más tres nuevas. La carpeta de trabajo es `temp/trabajo/voetius2`. Los mismos scripts sirven con `--pars2` (`voetius-siguiente.js`, `voetius-juntar.py`), y `comprobar-correcciones.js` y `arreglar-parrafos.py` se copian a la carpeta. En este volumen `juntar` hizo 371 uniones. Lecciones nuevas:
+
+- **Pon en el prompt del revisor «Revisa SOLO las claves de la lista».** Sin esa frase, un revisor escribió correcciones de claves de otro lote, y un traductor escribió (y luego borró) un `.es.txt` ajeno.
+- **Comprueba que cada clave tenga su `.correcciones.json`** antes de aplicar. Un lote terminó sin escribir uno. Otro devolvió diez `[]` en menos de dos minutos. Ese lote se volvió a revisar y salieron correcciones reales.
+- **Revisa con un script las correcciones que cambian negaciones** (que cuente no/ni/nunca/nada/nadie/ningún/jamás/sin antes y después) y compáralas con el latín. La mayoría están bien, pero hubo que rehacer varias: «saltem» corregido a «ni siquiera» (es «al menos») y una frase entera con «nec… nec» que quedó contradictoria. Haz lo mismo con los cambios de sujeto y objeto («hic/ille», «illa/hæc»): Haiku acierta en que hay un error, pero a veces propone otro.
+- **Erratas del latín que el revisor señala como «duda»:** casi siempre tienen solución (impuratâ → imputatâ, redimur → reddimur, inunda → ineunda, crudelitate → credulitate, fideraverit → ſideraverit, «caloris ut sex» es un grado escolástico). Anótalas en un `notas.txt` y resuélvelas en `sermones/` después de `unir`.
+- **Los números romanos en minúscula del impreso (i., ii., iii.) salen del OCR como «1.», «11.», «111.»** y pasan así a la traducción. Después de `unir`, busca «11.» y «111.» seguidos de mayúscula y compáralos con la secuencia del latín para separar la enumeración de los versículos y capítulos.
+- **La revisión del largo no basta:** un traductor juntó dos párrafos en uno (s39-f009) sin cambiar el total, porque partió otro. Si `revisar` marca «parrafos», compara el comienzo de cada párrafo con el latín.
+
 ---
 
 ## 5. Prompt del agente traductor

@@ -1,0 +1,38 @@
+# Reglas extra: Voetius, *Selectarum Disputationum Theologicarum* (Utrecht, Waesberge, 1648)
+
+Léelas antes de la primera página. Mandan sobre tus instrucciones generales donde choquen.
+
+Valen también para la **Pars Secunda** (Utrecht, Waesberge, 1655). Su escaneo (BSB) **no tiene capa OCR**: el archivo de la capa está vacío, así que transcribe solo de la imagen. Como no hay capa con que comparar, nadie revisará después si saltaste un renglón: lee cada página renglón por renglón hasta el último, notas del margen incluidas.
+
+**El libro está en LATÍN**, no en inglés. Todo lo que tus instrucciones dicen del inglés vale igual para el latín: copias el latín letra por letra, no lo traduces, no lo corriges ni lo modernizas.
+
+1. **Tipografía antigua: lo que cambias.**
+   - La ſ larga se escribe `s`: `ſunt` → `sunt`, `ſcil.` → `scil.`, `eſſe` → `esse`, `ſcriptura` → `scriptura`. La capa OCR casi siempre la lee como `f` (`funt`, `fcil.`, `effe`): no la copies así. En latín la confusión es fácil de resolver: `funt`, `fed`, `fi`, `fic`, `eft`, `effe`, `ipfe`, `cafu` no existen; son `sunt`, `sed`, `si`, `sic`, `est`, `esse`, `ipse`, `casu`. Ojo con las palabras que existen con las dos letras: `fit`/`sit`, `fide`/`side`, `fecit`, `fuit`, `fides`, `facere`: mira el travesaño de la letra.
+   - **Abreviaturas con raya o tilde sobre una vocal** (falta una m o una n): escríbelas completas. Al final de palabra casi siempre es **m**: `naturalē` → `naturalem`, `revelationē` → `revelationem`, `theologiā` → `theologiam`, `quē` → `quem`, `tanquā` → `tanquam`, `adjunctū` → `adjunctum`. Dentro de la palabra es **n** o **m** según la consonante que sigue: `cōtra` → `contra`, `cōmunis` → `communis`, `potētiæ` → `potentiæ`, `tādem` → `tandem`. Otras: `q;` o `q́` al final de palabra → `que` (`atq;` → `atque`); `Dñs` → `Dominus`.
+   - **La raya de abreviatura no es un acento.** Los acentos impresos se copian tal cual: grave (`à`, `rectè`, `primò`), agudo y circunflejo (`quâ`, `gratiâ`, `hîc`). El circunflejo marca un ablativo, no falta ninguna letra: `quâ` se queda `quâ`.
+     El error más frecuente en la prueba fue copiar la raya como acento grave: «ratiocinationem naturalè, quæ citra revelationè supernaturalem» es **`naturalem`**, **`revelationem`**. El acento grave sobre la **e** final solo va en adverbios sacados de adjetivos en -us (`rectè`, `propriè`, `perfectè`, `strictè`, `abstractè`); en sustantivos y adjetivos de la tercera declinación (`-tionē`, `-alē`, `-ilē`, `-entē`, `-orē`, `-itatē`) la señal sobre la e final es siempre una m que falta. Lo mismo con `ā` → `am` y `ū` → `um` al final de palabra (salvo el ablativo con circunflejo `â`, que no lleva m).
+   - Al unir una palabra cortada al final del renglón, cuida el espacio con la palabra siguiente: «id-» / «que ante» es `idque ante`, no `idqueante`.
+   - La `ę` (e con colita) es el diptongo **æ**: `glorię` → `gloriæ`, `divinę` → `divinæ`, `permixtę` → `permixtæ`. Las ligaduras `æ` y `œ` se copian así (`præsupponimus`, `cœlum`). Las ligaduras `ct`, `st`, `ss` se escriben como letras normales.
+   - `VV` / `vv` por W (nombres propios) → `W` / `w`.
+2. **Lo que NO cambias:** la ortografía de la época letra por letra: `u`/`v` (`Vnde`, `Vna`, `uti`), `i`/`j` (`ejus`, `cujus`, `Iesus`), `author`, `autor`, `tanquam`, `quum`, `&`, `&c.`, las mayúsculas y la puntuación. Las abreviaturas con punto se dejan como están (`scil.`, `cap.`, `disp.`, `lib.`, `Resp.`, `Obj.`, `D.`, `Dd.`, `e. g.`, `h. e.`, `cit.`, `loc. cit.`).
+3. **Qué se omite:**
+   - el encabezado: número de página, título corrido (`DE RATIONE HUMANA`, `IN REBUS FIDEI`, `Præfatio ad Lectorem.`, `DEI ESSENTIA.`) y `Fol. 1.` en la esquina;
+   - las **signaturas** del pie, centradas (`A`, `Hh 2`, `Xxx 2`, `B 3`);
+   - el **reclamo**: la palabra suelta abajo a la derecha, debajo del último renglón, que repite el comienzo de la página siguiente (`gnitio-`, `(ut vo-`, `nullo`, `perso-`, `tiam,`). Es el error más frecuente en libros de esta época. Si el último renglón termina en una palabra cortada (`co-`), déjala con el guion: no la completes con el reclamo, porque la página siguiente ya empieza con el resto.
+   - las notas de lectores a mano y los sellos de la biblioteca.
+4. **Números de tesis en el margen.** Las tesis de cada disputa están numeradas con una cifra en el margen exterior (`1.`, `2.`, `9.`, al lado del renglón donde empieza la tesis). Escribe ese número como `§ 9. ` al comienzo del párrafo que empieza en ese renglón: `§ 2. Præcognita & hypotheses nobis sint istæ.` Si el número está al lado de un renglón que no empieza párrafo, pon `§ 9. ` dentro del párrafo, delante de la oración que empieza en ese renglón. No pongas `§` a los números que van **dentro** del renglón (`I. Per rationem humanam…`, `1. vel in ideâ`, `Decimo,`): esos se copian tal cual.
+   Otras notas del margen que sean texto (una referencia, una palabra) van como nota al pie `[n]`, con la llamada al final de la oración del cuerpo que está a su altura. En este libro son raras.
+5. **Comienzo de cada disputa.** Así empieza una disputa (por ejemplo p. 1 del impreso):
+   - el título, en varios renglones centrados (`DE` / `RATIONE HUMANA` / `IN REBUS FIDEI.`): **cada renglón** con `## ` (yo los uno después);
+   - el renglón del que defendió las tesis (`Resp. LUCA COUTERELIO Hag. Comit. Batav. 17. Febr. 1636.`): párrafo normal, con las versalitas en mayúscula inicial (`Resp. Luca Couterelio Hag. Comit. Batav. 17. Febr. 1636.`);
+   - un sumario en cursiva: párrafo normal;
+   - la **letra capital** grande decorada: es la primera letra de la primera palabra. Únela con el resto: una `S` decorada seguida de `OCINIANI` es `Sociniani`. No la omitas y no la escribas aparte.
+   Los títulos de sección dentro de una disputa (centrados, en renglón aparte: `PARS SECUNDA.`, `SECTIO I.`, `PROBLEMATA.`, `QUÆSTIO I.`) van con `## `. Las etiquetas al comienzo de un párrafo (`Resp.`, `Obj.`, `Quær.`, `Decimo,`) no son títulos.
+6. **Griego y hebreo.** Voetius usa mucho griego (palabras sueltas: `αὐτόπιστον`, `λόγου`). Cópialo en su alfabeto solo si lo lees con seguridad; si no, `[griego]`. Las palabras griegas cortas y claras, sobre todo el artículo que Voetius pone delante de una palabra latina (`τὸ quo`, `τὸ movere`, `ὁ`, `καὶ`), cópialas en griego: no las cambies por `[griego]`. Usa `[griego]` solo para lo que de verdad no puedes leer. Hebreo: `[hebreo]` si no lo lees con seguridad. La capa OCR lee el griego como basura (`dvrimrov`): nunca la copies en esos tramos. Siríaco o árabe: `[siriaco]` o `[arabe]`.
+7. **Llamadas y asteriscos.** Este libro casi no tiene notas al pie. Una marca suelta sin nota (asterisco, coma volada, mancha) se omite.
+8. **Índices y tablas.** En un índice cada entrada es su propio párrafo, con su número de página al final.
+9. **No escribas ningún archivo** fuera de `CARPETA/texto/pNNNN.txt` de tus páginas.
+- **Comillas del margen:** las citas largas llevan `„` al comienzo de cada renglón. No las copies: pon una sola comilla de apertura «…» al comienzo de la cita y una de cierre al final, y une las palabras partidas entre renglones (`co- „ natus` → `conatus`).
+- **Números romanos de enumeración** (`II.`, `III.`, `IV.`, `VI.`) se escriben en romanos aunque las letras del impreso parezcan cifras (`11.`, `111.`, `1v.`). Las cifras solo son cifras en las referencias (capítulos, versículos, páginas).
+- **Signo impreso antes de «Aff.», «Neg.», «Ant.»** (una mano o una A cursiva de adorno): no lo copies como `c`, `&` ni `[ilegible]`; escribe solo `Aff.`, `Neg.`, `Ant.`.
+- **Palabras pegadas:** deja un espacio entre palabras aunque el impreso las junte (`aut Monarchiæ Ecclesiasticæ`, no `autMonarchiæEcclesiasticæ`).

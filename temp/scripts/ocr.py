@@ -400,6 +400,11 @@ def revisar_pagina(trabajo, n):
         errores.append("cursivas marcadas con asteriscos (%d); quítalas con 'limpiar'" % len(cursivas))
     if RE_VOLADO.search(texto):
         errores.append("llamadas de nota en superíndice (¹ ²); pásalas a [n] con 'limpiar'")
+    # letras ajenas en palabras latinas o inglesas (visto en Voetius, 1648): cirílicas parecidas (а о е с р),
+    # ſ larga sin pasar a s, y vocales con raya o tilde de abreviatura sin desarrollar (nō, quā, cõ-)
+    raras = re.findall(r"\S*(?:[Ѐ-ӿ]|ſ|[āēīōūãẽĩõũ])\S*", texto)
+    if raras:
+        errores.append("letras cirílicas, ſ o abreviaturas con raya sin desarrollar: %s" % " ".join(raras[:6]))
     if (re.match(r"(?i)\s*(here is|here's)\b", texto) or re.search(r"(?i)\b(transcription|transcripci[oó]n|listo)\b", texto[:200])
             or re.search(r"(?i)(^|\n)\s*(listo|done)\.?\s*$", texto)):
         errores.append("texto agregado por el agente (comentario o 'listo')")

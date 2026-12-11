@@ -16,6 +16,7 @@
     "Thomas Watson": { "vida": "1620–1686", "color": "#2f3d33" },
     "John Owen": { "vida": "1616–1683", "color": "#3a2a4a" },
     "Richard Sibbes": { "vida": "1577–1635", "color": "#2a3f3a" },
+    "Gisbertus Voetius": { "vida": "1589–1676", "color": "#3b2f4a" },
     "Edward Payson": { "vida": "1783–1827", "color": "#22354a" },
     "Jonathan Edwards": { "vida": "1703–1758", "color": "#263a29" },
     "John Hancock": { "vida": "1702–1744", "color": "#1f3346" },
@@ -39,7 +40,8 @@
   },
   "series": {
     "The Works of Jonathan Edwards": "Las Obras de Jonathan Edwards",
-    "Las Obras Completas De Edward Payson": "Obras completas de Edward Payson"
+    "Las Obras Completas De Edward Payson": "Obras completas de Edward Payson",
+    "Disputaciones Teológicas Selectas": "Disputaciones teológicas selectas"
   },
   "obras": {
     "Jonathan Edwards/The Works of Jonathan Edwards/Volumen 1": {
